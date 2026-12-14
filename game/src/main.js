@@ -738,6 +738,33 @@ function applyScene(scene) {
     g.mode = 'ability';
     view.hoverTile = { x: 4, y: 3 };
     g.cursor = { x: 4, y: 3 };
+  } else if (scene === 'heal') {
+    // Pinewood crisis: Mira's Mend aimed at a burning, wounded knight mid-ambush.
+    g.round = 6;
+    g.score = 640;
+    moveUnit(byClass('knight'), 5, 3, 11);
+    moveUnit(byClass('archer'), 3, 5, 17);
+    moveUnit(byClass('mage'), 6, 5, 14);
+    moveUnit(byClass('cleric'), 5, 4, 21);
+    moveUnit(byClass('rogue'), 6, 3, 19);
+    moveUnit(byClass('warg', 0), 4, 2, 16);
+    moveUnit(byClass('warg', 1), 7, 4, 22);
+    moveUnit(byClass('orc', 0), 5, 2, 26);
+    moveUnit(byClass('goblin', 0), 4, 4, 12);
+    moveUnit(byClass('goblin', 1), 7, 2, 15);
+    moveUnit(byClass('acolyte'), 6, 1, 18);
+    moveUnit(byClass('skeleton', 0), 2, 3, 14);
+    moveUnit(byClass('skeleton', 1), 8, 5, 17);
+    moveUnit(byClass('orc', 1), 8, 3, 30);
+    byClass('knight').status.burn = 2;
+    byClass('rogue').status.poison = 2;
+    byClass('archer').acted = true;
+    g.log = ['Warg mauls Ser Aldric: 9 damage, BURNING!',
+      'Shade slips behind the Orc Brute…', 'Mira raises her mace: Mend ready.'];
+    g.selectedId = byClass('cleric').id;
+    g.mode = 'ability';
+    view.hoverTile = { x: 5, y: 3 };
+    g.cursor = { x: 5, y: 3 };
   } else if (scene === 'victory') {
     g.round = 7;
     g.score = 1246;
@@ -764,7 +791,7 @@ function applyScene(scene) {
 
 // ---------- Boot & loop ----------
 const scene = params.get('scene');
-const startAt = scene === 'volley' ? 1 : (scene === 'boss' || scene === 'victory') ? 2 : Number(params.get('level') || 0);
+const startAt = (scene === 'volley' || scene === 'heal') ? 1 : (scene === 'boss' || scene === 'victory') ? 2 : Number(params.get('level') || 0);
 startLevel(Math.max(0, Math.min(2, startAt)), 0, true);
 if (scene) applyScene(scene);
 view.muted = muted;

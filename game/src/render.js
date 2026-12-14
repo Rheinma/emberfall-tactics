@@ -113,10 +113,10 @@ function drawTile(ctx, g, x, y, time) {
     return;
   }
 
-  // Grass base for everything on land.
-  ctx.fillStyle = checker ? '#79a855' : '#71a04e';
-  if (ch === 'F') ctx.fillStyle = checker ? '#4e7d3c' : '#477538';
-  if (ch === 'H') ctx.fillStyle = checker ? '#8fae5c' : '#86a556';
+  // Grass base for everything on land (strong checker contrast for thumbnail depth).
+  ctx.fillStyle = checker ? '#82b45c' : '#679a45';
+  if (ch === 'F') ctx.fillStyle = checker ? '#477a36' : '#3d6b2f';
+  if (ch === 'H') ctx.fillStyle = checker ? '#9ab868' : '#7fa050';
   ctx.fillRect(px, py, t, t);
   // Speckles, tufts and the odd flower (deterministic per tile).
   for (let i = 0; i < 14; i++) {
@@ -306,8 +306,17 @@ function drawTile(ctx, g, x, y, time) {
     ctx.fill();
   }
 
-  ctx.strokeStyle = 'rgba(28,44,26,0.28)';
-  ctx.lineWidth = 1;
+  // Bevel: lit top edge, shaded bottom edge — tiles read as raised ground, not flat paint.
+  ctx.fillStyle = 'rgba(255,255,235,0.16)';
+  ctx.fillRect(px, py, t, 3);
+  ctx.fillStyle = 'rgba(18,34,16,0.30)';
+  ctx.fillRect(px, py + t - 4, t, 4);
+  ctx.fillStyle = 'rgba(255,255,235,0.07)';
+  ctx.fillRect(px, py, 3, t);
+  ctx.fillStyle = 'rgba(18,34,16,0.18)';
+  ctx.fillRect(px + t - 3, py, 3, t);
+  ctx.strokeStyle = 'rgba(24,40,22,0.42)';
+  ctx.lineWidth = 1.2;
   ctx.strokeRect(px + 0.5, py + 0.5, t - 1, t - 1);
 }
 
@@ -635,8 +644,8 @@ function drawPanel(ctx, g, view) {
   ctx.stroke();
 
   let y = VIEW.boardY + 16;
-  text(ctx, '🎯 OBJECTIVE', x + 18, y, 14, '#ffd94d', 'left', '800');
-  y = wrap(ctx, g.level.objective, x + 18, y + 22, w - 36, 16.5, '#e8eef7', 21, '600');
+  text(ctx, '🎯 OBJECTIVE', x + 18, y, 15, '#ffd94d', 'left', '800');
+  y = wrap(ctx, g.level.objective, x + 18, y + 24, w - 36, 18, '#ffffff', 23, '700');
   y += 8;
   ctx.strokeStyle = '#33405a';
   ctx.lineWidth = 1.4;
@@ -722,19 +731,19 @@ function drawPanel(ctx, g, view) {
   // Combat forecast.
   if (view.forecast) {
     const { attacker, defender, f } = view.forecast;
-    ctx.fillStyle = '#2a2118';
-    rr(ctx, x + 18, y, w - 36, 86, 12);
+    ctx.fillStyle = '#33240f';
+    rr(ctx, x + 18, y, w - 36, 94, 12);
     ctx.fill();
-    ctx.strokeStyle = '#e8a33d';
-    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = '#ffb03d';
+    ctx.lineWidth = 2.4;
     ctx.stroke();
-    text(ctx, `⚔ ${CLASSES[attacker.cls].title} → ${CLASSES[defender.cls].title}`,
-      x + 34, y + 20, 16.5, '#ffd9a0', 'left', '800');
+    text(ctx, `⚔ FORECAST  ${CLASSES[attacker.cls].title} → ${CLASSES[defender.cls].title}`,
+      x + 34, y + 22, 17, '#ffd9a0', 'left', '800');
     text(ctx, `${f.damage} dmg · ${f.hit}% hit · ${f.crit}% crit${f.backstab ? ' · BACKSTAB +4' : ''}${f.kills ? ' · ☠ LETHAL' : ''}`,
-      x + 34, y + 45, 16, '#ffffff', 'left', '700');
+      x + 34, y + 51, 19, '#ffffff', 'left', '800');
     text(ctx, f.counter ? `Counter: ${f.counter.damage} dmg · ${f.counter.hit}% hit` : 'No counterattack',
-      x + 34, y + 68, 14.5, f.counter ? '#ff9a8a' : '#a8e6a1', 'left', '600');
-    y += 98;
+      x + 34, y + 76, 15.5, f.counter ? '#ff9a8a' : '#a8e6a1', 'left', '700');
+    y += 106;
   }
 
   // Battle log.
