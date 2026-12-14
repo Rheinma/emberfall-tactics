@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emberfall Tactics — turn-based tactics</title>
+<meta name="description" content="Emberfall Tactics: a polished turn-based tactics game. Command five heroes across three battles — terrain, abilities, status effects and a cunning enemy AI.">
+<style>
+  html, body {
+    margin: 0; height: 100%; overflow: hidden;
+    background: radial-gradient(1200px 700px at 40% 42%, #1d2942 0%, #0d1220 70%);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  #wrap {
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+  }
+  #game {
+    width: min(100vw, calc(100vh * 1.6));
+    height: min(100vh, calc(100vw / 1.6));
+    display: block; touch-action: manipulation; cursor: pointer;
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.55);
+    border-radius: 6px;
+  }
+  /* Read aloud, never shown: the status line screen readers announce. */
+  #status {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="1280" height="800" tabindex="0"
+    aria-label="Emberfall Tactics: a turn-based tactics game. Click a hero to select them, blue tiles to move, red tiles to attack. Press Tab for the next hero, E to end your phase, question mark for help."></canvas>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
