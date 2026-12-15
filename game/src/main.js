@@ -692,6 +692,7 @@ function applyScene(scene) {
     moveUnit(byClass('goblin', 1), 5, 4, 18);
     moveUnit(byClass('orc', 1), 8, 5, 27);
     moveUnit(byClass('goblin', 2), 9, 4, 9);
+    g.embers = { '6,4': 2, '7,3': 2, '6,1': 2 };
     sceneFx([[6, 3, '-8 POISONED', '#8fe388', 27], [7, 4, 'CRIT 12!', '#ffd94d', 30]],
       [[4, 3, 'fire', 0]]);
     byClass('orc', 0).status.poison = 2;
@@ -722,6 +723,7 @@ function applyScene(scene) {
     byClass('warg', 0).status.burn = 1;
     byClass('knight').acted = true;
     g.log = ['Pyra unleashes Fireball!', 'Goblin Skirmisher falls!', 'Wren draws a volley…'];
+    g.embers = { '4,1': 2, '6,1': 2, '5,0': 2 };
     sceneFx([[5, 2, '-7', '#ffb35c', 32], [4, 2, '-7', '#ffb35c', 28], [6, 2, '-7', '#ffb35c', 28]],
       [[4, 3, 'arrow', -0.5], [5, 3, 'arrow', -0.35], [6, 3, 'arrow', -0.2]]);
     g.selectedId = byClass('archer').id;
@@ -752,6 +754,7 @@ function applyScene(scene) {
     byClass('rogue').acted = true;
     g.log = ['Shade’s venom blade bites Ghorza the Ogre: POISONED.',
       'Ser Aldric shield-bashes Orc Brute: STUNNED.', 'Pyra gathers fire…'];
+    g.embers = { '4,2': 2, '3,3': 2, '5,3': 2, '4,4': 2 };
     sceneFx([[4, 3, 'BURN 9!', '#ff9a3d', 32], [5, 4, 'STUNNED', '#ffd94d', 25]],
       [[4, 4, 'fire', -1.2]]);
     g.selectedId = byClass('mage').id;

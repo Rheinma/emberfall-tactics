@@ -340,6 +340,30 @@ function drawBoard(ctx, g, view) {
 
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) drawTile(ctx, g, x, y, view.time);
 
+  // Ember tiles: the ground itself is on fire (fire magic ignites it,
+  // it burns units and spreads through forest). Glowing cracked tiles
+  // with flame tongues, readable at thumbnail size.
+  for (const k of Object.keys(g.embers || {})) {
+    const [x, y] = k.split(',').map(Number);
+    const px = boardX + x * tile;
+    const py = boardY + y * tile;
+    ctx.fillStyle = 'rgba(255,90,20,0.45)';
+    ctx.fillRect(px + 1, py + 1, tile - 2, tile - 2);
+    ctx.strokeStyle = 'rgba(255,170,60,0.95)';
+    ctx.lineWidth = 2.6;
+    ctx.strokeRect(px + 2.5, py + 2.5, tile - 5, tile - 5);
+    for (let i = 0; i < 3; i++) {
+      const fx = px + 16 + i * 22;
+      const fh = 20 + ((x * 7 + y * 13 + i * 5) % 12);
+      ctx.fillStyle = i === 1 ? '#ffd94d' : '#ff7a2d';
+      ctx.beginPath();
+      ctx.moveTo(fx - 7, py + tile - 8);
+      ctx.quadraticCurveTo(fx, py + tile - 8 - fh, fx + 7, py + tile - 8);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
   const paint = (set, fill, stroke, marker) => {
     if (!set) return;
     for (const k of set) {
@@ -791,7 +815,7 @@ function drawPanel(ctx, g, view) {
     ctx.stroke();
     text(ctx, '⚔ 5 HERO CLASSES · 6 FOE TYPES · BOSS', x + 34, y + 24, 15.5, '#ffd94d', 'left', '800');
     text(ctx, '🌲 Forest +DEF   ⛰ Hill +range   🏰 Fort heals', x + 34, y + 46, 14.5, '#e6eef9', 'left', '700');
-    text(ctx, '★ Stun   ☠ Poison   🔥 Burn   ✚ Mend', x + 34, y + 68, 14.5, '#e6eef9', 'left', '700');
+    text(ctx, '🔥 Ember tiles spread fire   ★ Stun   ☠ Poison', x + 34, y + 68, 14.5, '#e6eef9', 'left', '700');
     y += 100;
   }
 

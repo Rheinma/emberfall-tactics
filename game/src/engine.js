@@ -32,7 +32,7 @@ export function newGame(levelIndex, seed = 1, carryScore = 0) {
     round: 1, phase: 'player', score: carryScore, kills: 0, damageDealt: 0,
     selectedId: null, mode: 'idle', cursor: { x: level.heroes[0][1], y: level.heroes[0][2] },
     hover: null, log: [level.intro], banner: null, busy: false, help: false,
-    forecast: null, lastEvents: [],
+    forecast: null, lastEvents: [], embers: {},
   };
 }
 
@@ -242,6 +242,11 @@ export function doAbility(g, unit, target) {
       const victimTeam = unit.team === 'hero' ? 'enemy' : 'hero';
       log(g, `${CLASSES[unit.cls].title} unleashes ${ability.name}!`);
       for (const t of splashTiles(ability.id, target.x, target.y)) {
+        // Emberfall: fire magic ignites the ground itself. Ember tiles burn
+        // anyone who starts a phase on them and spread into forest.
+        if (ability.id !== 'volley' && terrainAt(g, t.x, t.y).passable) {
+          g.embers[key(t.x, t.y)] = 2;
+        }
         const victim = unitAt(g, t.x, t.y);
         if (victim && victim.team === victimTeam) {
           applyDamage(g, victim, dmg, events, unit);
@@ -318,6 +323,12 @@ export function beginPhase(g, team) {
       applyDamage(g, unit, 3, events, null);
       events.push({ type: 'status', unit, text: 'BURN -3', color: '#ff9a3d' });
     }
+    if (!unit.dead && g.embers[key(unit.x, unit.y)] > 0) {
+      log(g, `${CLASSES[unit.cls].title} stands in embers and burns for 4.`);
+      applyDamage(g, unit, 4, events, null);
+      if (!unit.dead) unit.status.burn = Math.max(unit.status.burn, 1);
+      events.push({ type: 'status', unit, text: 'EMBER -4', color: '#ff7a2d' });
+    }
     if (!unit.dead && tileChar(g, unit.x, unit.y) === 'T' && unit.hp < unit.maxHp) {
       const healed = Math.min(4, unit.maxHp - unit.hp);
       unit.hp += healed;
@@ -332,6 +343,20 @@ export function beginPhase(g, team) {
         events.push({ type: 'heal', unit, amount: healed });
       }
     }
+  }
+  if (team === 'player') {
+    // Embers spread into adjacent forest, then burn down.
+    const fresh = {};
+    for (const [k, rounds] of Object.entries(g.embers)) {
+      const [x, y] = k.split(',').map(Number);
+      for (const t of [{x:x+1,y},{x:x-1,y},{x,y:y+1},{x,y:y-1}]) {
+        if (inBounds(t.x, t.y) && tileChar(g, t.x, t.y) === 'F' && !g.embers[key(t.x, t.y)]) {
+          fresh[key(t.x, t.y)] = 2;
+        }
+      }
+      if (rounds > 1) fresh[k] = rounds - 1;
+    }
+    g.embers = fresh;
   }
   checkEnd(g);
   return events;

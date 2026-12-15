@@ -34,7 +34,7 @@ export const CLASSES = {
     name: 'Mage', title: 'Pyra', team: 'hero', hp: 22, atk: 11, def: 0, move: 3, range: [1, 2], speed: 6,
     weapon: 'staff', color: '#8b46c7', accent: '#ff9a3d', skin: '#f4cfa8',
     ability: { id: 'fireball', name: 'Fireball', icon: '🔥', cooldown: 3, range: [1, 3], target: 'tile',
-      blurb: 'Explode a plus-shaped area for 9 damage and BURN (3/round, 2 rounds).' },
+      blurb: 'Explode a plus-shaped area for 9 damage, BURN, and ignite ember tiles that spread fire.' },
     passive: 'Ignores half of enemy DEF.',
   },
   cleric: {
@@ -164,6 +164,7 @@ export const HELP_LINES = [
   'Hover an enemy to preview damage, hit chance and the counterattack.',
   'Forest and forts protect you. Hills extend ranged attacks. Rivers block movement.',
   'Stun skips a turn. Poison and burn tick each round. Mend cleanses both.',
+  'Fire magic ignites ember tiles: they burn units standing on them and spread through forest.',
   'Keyboard: arrows/WASD move the cursor, Enter confirm, Tab next hero, E end phase, Esc cancel.',
   'Rout every enemy to win the level. Clear all 3 levels for the campaign crown.',
 ];
