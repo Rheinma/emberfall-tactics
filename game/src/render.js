@@ -113,10 +113,17 @@ function drawTile(ctx, g, x, y, time) {
     return;
   }
 
-  // Grass base for everything on land (strong checker contrast for thumbnail depth).
-  ctx.fillStyle = checker ? '#82b45c' : '#679a45';
-  if (ch === 'F') ctx.fillStyle = checker ? '#477a36' : '#3d6b2f';
-  if (ch === 'H') ctx.fillStyle = checker ? '#9ab868' : '#7fa050';
+  // Biome palette per battle so each screenshot reads as a different place:
+  // L1 muted river meadow, L2 dusk-teal pinewood, L3 ember-ash warband camp.
+  const BIOMES = [
+    { plain: ['#7fae57', '#639344'], forest: ['#44763a', '#38652f'], hill: ['#93b364', '#789c4c'] },
+    { plain: ['#5f9e7a', '#4a8563'], forest: ['#2f6b4f', '#265a41'], hill: ['#7cae7e', '#639165'] },
+    { plain: ['#a98a52', '#8f713f'], forest: ['#5d6136', '#4c512c'], hill: ['#bfa05e', '#a38247'] },
+  ];
+  const biome = BIOMES[Math.min(g.levelIndex, BIOMES.length - 1)];
+  ctx.fillStyle = checker ? biome.plain[0] : biome.plain[1];
+  if (ch === 'F') ctx.fillStyle = checker ? biome.forest[0] : biome.forest[1];
+  if (ch === 'H') ctx.fillStyle = checker ? biome.hill[0] : biome.hill[1];
   ctx.fillRect(px, py, t, t);
   // Speckles, tufts and the odd flower (deterministic per tile).
   for (let i = 0; i < 14; i++) {
@@ -195,7 +202,7 @@ function drawTile(ctx, g, x, y, time) {
       for (let layer = 0; layer < 3; layer++) {
         const w = (21 - layer * 5) * fs;
         const ly = ty - 6 * fs - layer * 13 * fs;
-        ctx.fillStyle = ['#2e5d33', '#35703c', '#3f8447'][layer];
+        ctx.fillStyle = [['#2e5d33', '#35703c', '#3f8447'], ['#1f4d3a', '#276047', '#317354'], ['#4a4a26', '#5a5a2e', '#6b6b36']][Math.min(g.levelIndex, 2)][layer];
         ctx.beginPath();
         ctx.moveTo(tx - w, ly);
         ctx.lineTo(tx + w, ly);
@@ -448,7 +455,7 @@ function drawBoard(ctx, g, view) {
         rr(ctx, bx, by, bw * frac, 9, 3);
         ctx.fill();
       }
-      text(ctx, `${unit.hp}`, px, by + 4.6, 10.5, '#ffffff', 'center', '800');
+      text(ctx, `${unit.hp}`, px, by + 4.8, 12, '#ffffff', 'center', '800');
       const chips = [];
       if (unit.status.stun > 0) chips.push(['★', '#ffd94d']);
       if (unit.status.poison > 0) chips.push(['☠', '#8fe388']);
@@ -746,10 +753,25 @@ function drawPanel(ctx, g, view) {
     y += 106;
   }
 
+  // Feature strip: fills the panel and shows depth at a glance (classes,
+  // terrain, status effects) whenever no forecast box is up.
+  if (!view.forecast) {
+    ctx.fillStyle = '#16202f';
+    rr(ctx, x + 18, y, w - 36, 88, 12);
+    ctx.fill();
+    ctx.strokeStyle = '#3d5a80';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+    text(ctx, '⚔ 5 HERO CLASSES · 6 FOE TYPES · BOSS', x + 34, y + 24, 15.5, '#ffd94d', 'left', '800');
+    text(ctx, '🌲 Forest +DEF   ⛰ Hill +range   🏰 Fort heals', x + 34, y + 46, 14.5, '#e6eef9', 'left', '700');
+    text(ctx, '★ Stun   ☠ Poison   🔥 Burn   ✚ Mend', x + 34, y + 68, 14.5, '#e6eef9', 'left', '700');
+    y += 100;
+  }
+
   // Battle log.
   const logTop = VIEW.boardY + ROWS * VIEW.tile - 126;
   if (y < logTop) y = logTop;
-  text(ctx, '📜 BATTLE LOG', x + 18, y, 13, '#7d8aa5', 'left', '800');
+  text(ctx, '📜 BATTLE LOG', x + 18, y, 13.5, '#aebdd4', 'left', '800');
   const lines = g.log.slice(-3);
   lines.forEach((line, i) => {
     const alpha = 0.55 + (i / Math.max(1, lines.length - 1)) * 0.45;
@@ -760,7 +782,7 @@ function drawPanel(ctx, g, view) {
     while (ctx.measureText(shown).width > w - 36 && shown.length > 4) {
       shown = `${shown.slice(0, -2)}…`;
     }
-    text(ctx, shown, x + 18, y + 21 + i * 19, 13.5, '#c6d2e4', 'left', '500');
+    text(ctx, shown, x + 18, y + 21 + i * 19, 14.5, '#e6eef9', 'left', '600');
     ctx.restore();
   });
 
@@ -881,7 +903,7 @@ export function draw(ctx, g, view) {
   drawPanel(ctx, g, view);
 
   text(ctx, 'Click hero → blue move · red attack · hover foe = forecast · Tab next hero · E end phase · ? help',
-    20, VIEW.H - 24, 14.5, '#7d8aa5', 'left', '600');
+    20, VIEW.H - 24, 15, '#aebdd4', 'left', '600');
   const terrainHover = view.hoverTile ? terrainAt(g, view.hoverTile.x, view.hoverTile.y) : null;
   if (terrainHover) {
     text(ctx, `${terrainHover.name}: ${terrainHover.blurb}`, VIEW.W - 20, VIEW.H - 24, 14.5, '#b9c6da', 'right', '600');
