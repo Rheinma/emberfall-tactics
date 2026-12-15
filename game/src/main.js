@@ -663,9 +663,9 @@ function byClass(cls, occurrence = 0) {
 // Frozen action FX for staged scenes: big readable combat text + projectiles
 // so screenshots show a battle happening, not units standing in a queue.
 function sceneFx(floats, shots) {
-  for (const [x, y, textValue, color, size] of floats) {
+  for (const [x, y, textValue, color, size, dx = 0, dy = 0] of floats) {
     const c = tileCenter(x, y);
-    view.floaters.push({ x: c.x, y: c.y - 80, text: textValue, color, size: size || 21, life: 99 });
+    view.floaters.push({ x: c.x + dx, y: c.y - 80 + dy, text: textValue, color, size: size || 21, life: 99 });
   }
   for (const [x, y, kind, angle] of shots) {
     const c = tileCenter(x, y);
@@ -693,7 +693,7 @@ function applyScene(scene) {
     moveUnit(byClass('orc', 1), 8, 5, 27);
     moveUnit(byClass('goblin', 2), 9, 4, 9);
     g.embers = { '6,4': 2, '7,3': 2, '6,1': 2 };
-    sceneFx([[6, 3, '-8 POISONED', '#8fe388', 19], [7, 4, 'CRIT 12!', '#ffd94d', 21]],
+    sceneFx([[6, 3, '-8 POISONED', '#8fe388', 19, -18, -14], [7, 4, 'CRIT 12!', '#ffd94d', 21, 26, 12]],
       [[4, 3, 'fire', 0]]);
     byClass('orc', 0).status.poison = 2;
     byClass('rogue').acted = true;
@@ -755,7 +755,7 @@ function applyScene(scene) {
     g.log = ['Shade’s venom blade bites Ghorza the Ogre: POISONED.',
       'Ser Aldric shield-bashes Orc Brute: STUNNED.', 'Pyra gathers fire…'];
     g.embers = { '4,2': 2, '3,3': 2, '5,3': 2, '4,4': 2 };
-    sceneFx([[4, 3, 'BURN 9!', '#ff9a3d', 23], [5, 4, 'STUNNED', '#ffd94d', 19]],
+    sceneFx([[4, 3, 'BURN 9!', '#ff9a3d', 23, -122, -38], [5, 4, 'STUNNED', '#ffd94d', 19, 74, 18]],
       [[4, 4, 'fire', -1.2]]);
     g.selectedId = byClass('mage').id;
     g.mode = 'ability';

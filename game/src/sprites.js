@@ -7,17 +7,17 @@ function shade(hex, amt) {
   const cl = (v) => Math.max(0, Math.min(255, v));
   return `rgb(${cl((n >> 16) + amt)},${cl(((n >> 8) & 0xff) + amt)},${cl((n & 0xff) + amt)})`;
 }
-const INK = 'rgba(24,14,8,0.96)';
+const INK = 'rgba(26,18,12,0.88)';
 function ell(ctx,x,y,rx,ry,c){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();}
 function cir(ctx,x,y,r,c){ell(ctx,x,y,r,r,c);}
 function poly(ctx,pts,c,stroke){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);
   for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.closePath();ctx.fill();
-  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2.35;ctx.stroke();}}
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.95;ctx.stroke();}}
 function curve(ctx,pts,c,stroke){ // smooth closed shape through points
   ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);
   for(let i=1;i<pts.length;i++){const p=pts[i],q=pts[(i+1)%pts.length];
     ctx.quadraticCurveTo(p[0],p[1],(p[0]+q[0])/2,(p[1]+q[1])/2);}
-  ctx.closePath();ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2.35;ctx.stroke();}}
+  ctx.closePath();ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.95;ctx.stroke();}}
 function limb(ctx,x1,y1,x2,y2,w,c){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';
   ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}
 function line(ctx,x1,y1,x2,y2,w,c){limb(ctx,x1,y1,x2,y2,w,c);}
@@ -25,7 +25,7 @@ function grad(ctx,x0,y0,x1,y1,stops){const g=ctx.createLinearGradient(x0,y0,x1,y
   for(const [o,c] of stops)g.addColorStop(o,c);return g;}
 
 function weapon(ctx,kind,hx,hy,accent,time,rot=0){
-  ctx.save();ctx.translate(hx,hy);ctx.rotate(rot);ctx.scale(1.24,1.24);
+  ctx.save();ctx.translate(hx,hy);ctx.rotate(rot);ctx.scale(1.18,1.18);
   if(kind==='sword'){ctx.rotate(-0.55);
     poly(ctx,[[-2.8,0],[2.8,0],[1.9,-38],[0,-47],[-1.9,-38]],grad(ctx,-3,0,3,0,[[0,'#f2f6fb'],[0.5,'#c3cedd'],[1,'#8d9db2']]),INK);
     line(ctx,0,-2,0,-42,1.1,'rgba(90,110,135,0.8)');
@@ -38,9 +38,9 @@ function weapon(ctx,kind,hx,hy,accent,time,rot=0){
   }else if(kind==='axe'){ctx.rotate(0.4);
     ctx.fillStyle='#5d3d20';ctx.fillRect(-2.4,-36,4.8,48);
     line(ctx,-1,-34,-1,8,1.2,'#8a5a33');
-    curve(ctx,[[2,-40],[23,-34],[24,-12],[4,-15]],grad(ctx,0,-38,21,-14,[[0,'#eef3f9'],[1,'#93a3b5']]),INK);
+    curve(ctx,[[2,-38],[19,-33],[20,-14],[4,-16]],grad(ctx,0,-38,21,-14,[[0,'#eef3f9'],[1,'#93a3b5']]),INK);
     curve(ctx,[[4,-20],[19,-24],[20,-14],[4,-16]],'rgba(120,140,165,0.55)');
-    ctx.strokeStyle='rgba(255,255,255,0.9)';ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(2,-26,21,-0.66,0.66);ctx.stroke();
+    ctx.strokeStyle='rgba(255,255,255,0.9)';ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(2,-26,17.5,-0.66,0.66);ctx.stroke();
     cir(ctx,3,-27,2.6,'#5d4326');
   }else if(kind==='club'){ctx.rotate(0.55);ctx.scale(0.78,0.9);
     curve(ctx,[[-3,10],[4,10],[9,-24],[4,-40],[-6,-38],[-9,-22]],grad(ctx,-9,0,9,0,[[0,'#8a683f'],[1,'#5d4326']]),INK);
@@ -433,32 +433,32 @@ export function poseFor(unit){
   for (const ch of unit.cls) h = ((h ^ ch.charCodeAt(0)) * 16777619) >>> 0;
   const r = (n) => ((h >> n) & 255) / 255; // 0..1 slices of the hash
   const bias = {
-    knight:  { lean:-0.015, stance:3.2, arm:-3,  wrot:-0.12, crouch:0,   scale:1.03 },
-    archer:  { lean:0.045,  stance:4.2, arm:-8,  wrot:0.10,  crouch:1.2, scale:0.99 },
-    mage:    { lean:-0.03,  stance:1.6, arm:-12, wrot:-0.06, crouch:0,   scale:1.0 },
-    cleric:  { lean:-0.02,  stance:2.2, arm:-10, wrot:-0.18, crouch:0,   scale:1.0 },
-    rogue:   { lean:0.085,  stance:4.6, arm:3,   wrot:0.30,  crouch:4.2, scale:0.97 },
-    goblin:  { lean:0.10,   stance:4.4, arm:2,   wrot:0.34,  crouch:4.6, scale:0.94 },
-    orc:     { lean:0.05,   stance:4.8, arm:-7,  wrot:-0.30, crouch:2.2, scale:1.05 },
+    knight:  { lean:-0.03,  stance:4.0, arm:-6,  wrot:-0.20, crouch:0.6, scale:1.05 },
+    archer:  { lean:0.065,  stance:5.0, arm:-11, wrot:0.16,  crouch:1.8, scale:1.01 },
+    mage:    { lean:-0.05,  stance:2.2, arm:-16, wrot:-0.10, crouch:0,   scale:1.02 },
+    cleric:  { lean:-0.035, stance:2.8, arm:-14, wrot:-0.26, crouch:0,   scale:1.02 },
+    rogue:   { lean:0.115,  stance:5.4, arm:5,   wrot:0.42,  crouch:5.0, scale:0.99 },
+    goblin:  { lean:0.13,   stance:5.2, arm:4,   wrot:0.46,  crouch:5.4, scale:0.96 },
+    orc:     { lean:0.075,  stance:5.6, arm:-10, wrot:-0.42, crouch:2.8, scale:1.07 },
     skeleton:{ lean:0.035,  stance:3.6, arm:-7,  wrot:0.08,  crouch:1.4, scale:1.0 },
-    acolyte: { lean:-0.04,  stance:1.8, arm:-13, wrot:0.05,  crouch:0.6, scale:1.0 },
+    acolyte: { lean:-0.06,  stance:2.4, arm:-17, wrot:0.08,  crouch:0.8, scale:1.02 },
     warg:    { lean:0.02,   stance:0,   arm:0,   wrot:0,     crouch:0,   scale:1.02 },
-    ogre:    { lean:0.045,  stance:5.2, arm:-9,  wrot:-0.38, crouch:2.6, scale:1.04 },
+    ogre:    { lean:0.07,   stance:6.0, arm:-12, wrot:-0.50, crouch:3.2, scale:1.06 },
   }[unit.cls] || { lean:0, stance:3, arm:0, wrot:0, crouch:0, scale:1 };
   return {
-    dx: (r(0) - 0.5) * 13,              // restrained offset: organic, without crowding neighbours
-    dy: (r(8) - 0.5) * 6,
+    dx: (r(0) - 0.5) * 10,              // restrained offset: organic, without crowding neighbours
+    dy: (r(8) - 0.5) * 5,
     scale: bias.scale * (0.97 + r(16) * 0.07),
-    lean: bias.lean * 1.5 + (r(3) - 0.5) * 0.09,
+    lean: bias.lean * 1.6 + (r(3) - 0.5) * 0.11,
     stance: bias.stance + r(11) * 1.8,
-    frontFoot: (r(19) - 0.5) * 5,       // one foot stepped toward the foe
-    arm: bias.arm + (r(5) - 0.5) * 10,
+    frontFoot: (r(19) - 0.5) * 8,       // one foot stepped toward the foe
+    arm: bias.arm + (r(5) - 0.5) * 14,
     armOut: (r(13) - 0.5) * 5,
     backArm: (r(21) - 0.5) * 9,
-    wrot: bias.wrot + (r(7) - 0.5) * 0.55,
+    wrot: bias.wrot + (r(7) - 0.5) * 0.70,
     crouch: bias.crouch + r(17) * 1.6,
-    headTilt: (r(23) - 0.5) * 0.20,
-    turn: 0.92 + r(1) * 0.14,           // 3/4 turn, not flat frontal
+    headTilt: (r(23) - 0.5) * 0.26,
+    turn: 0.88 + r(1) * 0.18,           // 3/4 turn, not flat frontal
     sway: 0.6 + r(9) * 1.1,
     breath: 0.7 + r(15) * 0.9,
   };
@@ -468,22 +468,22 @@ const STILL_POSE = { dx:0, dy:0, scale:1, lean:0, stance:2.6, frontFoot:0, arm:-
 
 export function drawUnit(ctx,unit,cx,cy,s,time,opts={}){
   const c=CLASSES[unit.cls];
-  const boss=c.boss?1.5:1;
+  const boss=c.boss?1.62:1;
   const pose=opts.still?STILL_POSE:(opts.pose||poseFor(unit));
   const bob=opts.still?0:Math.sin(time*3.2+unit.id*1.7)*1.4*pose.breath;
   ctx.save();ctx.translate(cx,cy);
-  ctx.scale(s*boss*1.13*pose.turn*(unit.facing||1),s*boss*1.10);
+  ctx.scale(s*boss*0.99*pose.turn*(unit.facing||1),s*boss*1.17);
   // lean around the feet so the figure has weight and intent
   ctx.translate(0,28);ctx.rotate(pose.lean*(opts.still?0:1));ctx.translate(0,-28);
   ctx.globalAlpha=unit.alpha===undefined?1:unit.alpha;
-  ctx.shadowColor='rgba(24,18,10,0.62)';ctx.shadowBlur=5;ctx.shadowOffsetX=-1.2;ctx.shadowOffsetY=1.8;
-  ell(ctx,3,28.5,25,6.8,'rgba(10,18,12,0.52)');ell(ctx,-6,27.5,14,4,'rgba(10,18,12,0.34)');ell(ctx,8,27,10,3,'rgba(255,226,160,0.14)');
-  if(unit.cls==='warg'){drawWarg(ctx,c,time+unit.id);ctx.restore();return;}
+  ctx.shadowColor='rgba(24,18,10,0)';ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;
+  ell(ctx,2,28.5,19,5.2,'rgba(10,18,12,0.42)');ell(ctx,7,27.4,9,2.6,'rgba(255,226,160,0.12)');
+  if(unit.cls==='warg'){ctx.scale(1.14,1.14);drawWarg(ctx,c,time+unit.id);ctx.restore();return;}
 
   const bulky=unit.cls==='orc'||unit.cls==='ogre';
-  const bw={knight:17.5,archer:15,mage:15.5,cleric:15.5,rogue:14.5,goblin:14,
-    orc:20.5,skeleton:14.5,acolyte:15.5,ogre:21}[unit.cls]||16.5;
-  const hy=-33+bob+pose.crouch, sy=-19+bob+pose.crouch*0.72; // head centre / shoulders: taller figure
+  const bw={knight:15.5,archer:13.2,mage:13.8,cleric:13.8,rogue:12.8,goblin:12.4,
+    orc:18,skeleton:12.8,acolyte:13.8,ogre:18.6}[unit.cls]||14.5;
+  const hy=-36+bob+pose.crouch, sy=-21+bob+pose.crouch*0.72; // head centre / shoulders: taller figure
   const robe=['mage','cleric','acolyte'].includes(unit.cls);
 
   // cape with folds
@@ -499,6 +499,15 @@ export function drawUnit(ctx,unit,cx,cy,s,time,opts={}){
     ctx.beginPath();ctx.moveTo(-bw-4+capeSway,24);ctx.quadraticCurveTo(capeSway*0.7,27,bw+4+capeSway,24);ctx.stroke();
   }
   hairBack(ctx,unit.cls,c,hy);
+  { // wind-blown sash ribbon sweeping behind the figure (alive, not a pawn)
+    const rw=opts.still?0:Math.sin(time*3.4+unit.id*2.1)*3.4*pose.sway;
+    curve(ctx,[[-bw+3,sy+6],[-bw-13,sy+11+rw],[-bw-19,17+rw],[-bw-7,15],[-bw+2,13]],
+      grad(ctx,-bw-19,0,-bw+3,0,[[0,shade(c.accent,-26)],[1,c.accent]]),INK);
+    curve(ctx,[[-bw-8,sy+10+rw*0.7],[-bw-16,15+rw],[-bw-8,14]],
+      'rgba(255,244,214,0.5)');
+    ctx.strokeStyle='rgba(255,232,178,0.75)';ctx.lineWidth=1.6;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(-bw+2,sy+7);ctx.quadraticCurveTo(-bw-11,sy+11+rw,-bw-17,16+rw);ctx.stroke();
+  }
   // legs: trousers, knee, boots with shine
   const step=opts.moving?Math.sin(time*14)*5:0;
   for(const [sx,st] of [[-1,step],[1,-step]]){
@@ -572,15 +581,15 @@ export function drawUnit(ctx,unit,cx,cy,s,time,opts={}){
   }
   // Layered pauldrons / shoulder cloth: silhouette reads armoured, not a blob.
   for(const sx of [-1,1]){
-    ell(ctx,sx*(bw-2),sy+3,8.6,6.4,grad(ctx,sx*(bw-10),sy,sx*(bw+6),sy+8,[[0,shade(c.color,42)],[1,shade(c.color,-34)]]));
-    ctx.strokeStyle=INK;ctx.lineWidth=1.9;ctx.beginPath();ctx.ellipse(sx*(bw-2),sy+3,8.6,6.4,0,0,Math.PI*2);ctx.stroke();
+    ell(ctx,sx*(bw-2),sy+3,9.6,7.0,grad(ctx,sx*(bw-10),sy,sx*(bw+6),sy+8,[[0,shade(c.color,42)],[1,shade(c.color,-34)]]));
+    ctx.strokeStyle=INK;ctx.lineWidth=1.9;ctx.beginPath();ctx.ellipse(sx*(bw-2),sy+3,9.6,7.0,0,0,Math.PI*2);ctx.stroke();
     ctx.strokeStyle=c.accent;ctx.lineWidth=2;
     ctx.beginPath();ctx.ellipse(sx*(bw-2),sy+4.6,7.2,4.6,0,0.25,Math.PI-0.25);ctx.stroke();
     ell(ctx,sx*(bw-5),sy+0.5,3.4,2,'rgba(255,244,205,0.55)');
   }
   // neck + head with jaw shading
   ctx.fillStyle=shade(c.skin,-18);ctx.fillRect(-3.4,hy+8,6.8,7);
-  curve(ctx,[[-11.5,hy-4],[-9,hy-11],[0,hy-13],[9,hy-11],[11.5,hy-4],[9,hy+7],[3.5,hy+12],[-3.5,hy+12],[-9,hy+7]],
+  curve(ctx,[[-10.2,hy-4],[-8,hy-11],[0,hy-13],[8,hy-11],[10.2,hy-4],[8,hy+7],[3.2,hy+12],[-3.2,hy+12],[-8,hy+7]],
     grad(ctx,-10,0,10,0,[[0,shade(c.skin,22)],[0.6,c.skin],[1,shade(c.skin,-26)]]),INK);
   ell(ctx,-4,hy-6,4.4,3.2,'rgba(255,255,255,0.30)');
   // ears for foes handled in headgear; hero ears
@@ -605,13 +614,13 @@ export function drawUnit(ctx,unit,cx,cy,s,time,opts={}){
   ell(ctx,hx+3.4,hyy+1.6,1.7,2.4,shade(c.color,-18));
   // Warm sun rim on the lit side + cool bounce on the shadow side:
   // figures share the arena's golden-hour light instead of flat fills.
-  ctx.strokeStyle='rgba(255,232,178,0.88)';ctx.lineWidth=2.6;ctx.lineCap='round';
+  ctx.strokeStyle='rgba(255,232,178,0.95)';ctx.lineWidth=3.2;ctx.lineCap='round';
   ctx.beginPath();ctx.moveTo(bw-2,sy+2);ctx.quadraticCurveTo(bw+2,4,bw-3,15);ctx.stroke();
   ctx.beginPath();ctx.arc(1,hy,11,-0.9,0.7);ctx.stroke();
   ctx.strokeStyle='rgba(120,190,205,0.4)';ctx.lineWidth=2.2;
   ctx.beginPath();ctx.moveTo(-bw+2,sy+3);ctx.quadraticCurveTo(-bw-1,5,-bw+3,15);ctx.stroke();
   // Specular sheen sweep: polished armour / glossy cloth highlight.
-  ctx.save();ctx.globalAlpha=0.20;
+  ctx.save();ctx.globalAlpha=0.11;
   const sheen=ctx.createLinearGradient(-bw,sy,bw,16);
   sheen.addColorStop(0,'rgba(255,255,255,0)');sheen.addColorStop(0.42,'rgba(255,246,220,0.85)');
   sheen.addColorStop(0.58,'rgba(255,255,255,0)');sheen.addColorStop(1,'rgba(20,30,50,0.35)');
