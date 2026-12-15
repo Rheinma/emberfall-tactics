@@ -99,6 +99,18 @@ function drawTile(ctx, g, x, y, time) {
     grad.addColorStop(1, '#1d5c8f');
     ctx.fillStyle = grad;
     ctx.fillRect(px, py, t, t);
+    // Depth shading + foam where water meets land (banks read as shoreline).
+    const depth = ctx.createRadialGradient(px + t / 2, py + t / 2, 6, px + t / 2, py + t / 2, t * 0.72);
+    depth.addColorStop(0, 'rgba(10,50,90,0.28)');
+    depth.addColorStop(1, 'rgba(160,225,255,0.10)');
+    ctx.fillStyle = depth;
+    ctx.fillRect(px, py, t, t);
+    ctx.fillStyle = 'rgba(235,250,255,0.75)';
+    const land = (dx, dy) => x + dx >= 0 && x + dx < COLS && y + dy >= 0 && y + dy < ROWS && tileChar(g, x + dx, y + dy) !== '~';
+    if (land(-1, 0)) ctx.fillRect(px, py, 4, t);
+    if (land(1, 0)) ctx.fillRect(px + t - 4, py, 4, t);
+    if (land(0, -1)) ctx.fillRect(px, py, t, 4);
+    if (land(0, 1)) ctx.fillRect(px, py + t - 4, t, 4);
     ctx.strokeStyle = 'rgba(200,235,255,0.55)';
     ctx.lineWidth = 2.2;
     for (let i = 0; i < 3; i++) {
@@ -121,9 +133,21 @@ function drawTile(ctx, g, x, y, time) {
     { plain: ['#a98a52', '#8f713f'], forest: ['#5d6136', '#4c512c'], hill: ['#bfa05e', '#a38247'] },
   ];
   const biome = BIOMES[Math.min(g.levelIndex, BIOMES.length - 1)];
-  ctx.fillStyle = checker ? biome.plain[0] : biome.plain[1];
-  if (ch === 'F') ctx.fillStyle = checker ? biome.forest[0] : biome.forest[1];
-  if (ch === 'H') ctx.fillStyle = checker ? biome.hill[0] : biome.hill[1];
+  let base = checker ? biome.plain[0] : biome.plain[1];
+  if (ch === 'F') base = checker ? biome.forest[0] : biome.forest[1];
+  if (ch === 'H') base = checker ? biome.hill[0] : biome.hill[1];
+  const tileGrad = ctx.createLinearGradient(px, py, px + t, py + t);
+  tileGrad.addColorStop(0, base);
+  tileGrad.addColorStop(1, 'rgba(20,40,20,0.32)');
+  ctx.fillStyle = base;
+  ctx.fillRect(px, py, t, t);
+  ctx.fillStyle = tileGrad;
+  ctx.fillRect(px, py, t, t);
+  // Sunlit top-left, shaded bottom-right: ground has relief, not flat paint.
+  const relief = ctx.createRadialGradient(px + t * 0.3, py + t * 0.25, 4, px + t * 0.3, py + t * 0.25, t);
+  relief.addColorStop(0, 'rgba(255,250,210,0.14)');
+  relief.addColorStop(1, 'rgba(0,0,0,0.10)');
+  ctx.fillStyle = relief;
   ctx.fillRect(px, py, t, t);
   // Speckles, tufts and the odd flower (deterministic per tile).
   for (let i = 0; i < 14; i++) {
@@ -158,6 +182,29 @@ function drawTile(ctx, g, x, y, time) {
     ctx.beginPath();
     ctx.arc(fx, fy, 2.4, 0, Math.PI * 2);
     ctx.fill();
+  }
+
+  if (ch === '.' && hash(x, y, 300) > 0.72) {
+    // Corner prop: bush or rocks with a cast shadow, kept off tile centre.
+    const cxp = px + (hash(x, y, 301) > 0.5 ? t - 13 : 13);
+    const cyp = py + t - 12;
+    ctx.fillStyle = 'rgba(20,40,18,0.35)';
+    ctx.beginPath(); ctx.ellipse(cxp + 3, cyp + 4, 13, 4, 0, 0, Math.PI * 2); ctx.fill();
+    if (hash(x, y, 302) > 0.45) {
+      for (const [ox, oy, r, col] of [[-6, 0, 8, '#3c7038'], [5, -2, 9, '#478544'], [0, -7, 7, '#559a4e']]) {
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(cxp + ox, cyp + oy, r, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = 'rgba(255,255,220,0.35)';
+      ctx.beginPath(); ctx.arc(cxp - 2, cyp - 9, 3, 0, Math.PI * 2); ctx.fill();
+    } else {
+      for (const [ox, oy, r] of [[-6, 1, 7], [4, -3, 9], [9, 2, 5]]) {
+        ctx.fillStyle = '#8d949c';
+        ctx.beginPath(); ctx.ellipse(cxp + ox, cyp + oy, r, r * 0.72, 0.3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.35)';
+        ctx.beginPath(); ctx.ellipse(cxp + ox - 2, cyp + oy - 3, r * 0.45, r * 0.3, 0.3, 0, Math.PI * 2); ctx.fill();
+      }
+    }
   }
 
   if (ch === '=') {
@@ -214,6 +261,16 @@ function drawTile(ctx, g, x, y, time) {
   }
 
   if (ch === 'H') {
+    // Raised plateau: shaded cliff face along the bottom, lit top surface.
+    ctx.fillStyle = 'rgba(74,64,38,0.85)';
+    ctx.beginPath();
+    ctx.moveTo(px + 4, py + t * 0.68);
+    ctx.lineTo(px + t - 4, py + t * 0.68);
+    ctx.lineTo(px + t - 8, py + t - 3);
+    ctx.lineTo(px + 8, py + t - 3);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,240,190,0.20)';
+    ctx.fillRect(px + 4, py + t * 0.68, t - 8, 3);
     ctx.fillStyle = 'rgba(90,110,55,0.55)';
     ctx.beginPath();
     ctx.ellipse(px + t / 2, py + t * 0.66, t * 0.42, t * 0.26, 0, Math.PI, 0);
@@ -278,9 +335,41 @@ function drawTile(ctx, g, x, y, time) {
     ctx.beginPath();
     ctx.arc(px + t / 2, py + 20, 3, 0, Math.PI * 2);
     ctx.fill();
+    // Architecture: corner pillars, arched doorway, domed watchtower.
+    ctx.fillStyle = 'rgba(40,36,28,0.35)';
+    ctx.beginPath(); ctx.ellipse(px + t / 2 + 4, py + t - 7, t * 0.42, 6, 0, 0, Math.PI * 2); ctx.fill();
+    for (const ox of [7, t - 15]) {
+      ctx.fillStyle = '#9a927e';
+      ctx.fillRect(px + ox, py + 18, 8, t - 24);
+      ctx.fillStyle = '#c9c0a8';
+      ctx.fillRect(px + ox, py + 18, 3, t - 24);
+      ctx.fillStyle = '#7d7663';
+      ctx.fillRect(px + ox - 1, py + 15, 10, 6);
+      ctx.fillRect(px + ox - 1, py + t - 11, 10, 6);
+    }
+    ctx.fillStyle = '#4a4234';
+    ctx.beginPath();
+    ctx.moveTo(px + t / 2 - 10, py + t - 6);
+    ctx.lineTo(px + t / 2 - 10, py + t * 0.62);
+    ctx.arc(px + t / 2, py + t * 0.62, 10, Math.PI, 0);
+    ctx.lineTo(px + t / 2 + 10, py + t - 6);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#d8cfae'; ctx.lineWidth = 2; ctx.stroke();
+    const dome = ctx.createLinearGradient(px + t / 2 - 16, py, px + t / 2 + 16, py);
+    dome.addColorStop(0, '#2e7d8c'); dome.addColorStop(0.5, '#4fb3c4'); dome.addColorStop(1, '#256a78');
+    ctx.fillStyle = dome;
+    ctx.beginPath();
+    ctx.arc(px + t / 2, py + 15, 15, Math.PI, 0);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#ffd94d'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(px + t / 2, py + 1); ctx.lineTo(px + t / 2, py - 6); ctx.stroke();
+    ctx.fillStyle = '#ffd94d';
+    ctx.beginPath(); ctx.arc(px + t / 2, py - 7, 3, 0, Math.PI * 2); ctx.fill();
   }
 
   if (ch === 'M') {
+    ctx.fillStyle = 'rgba(25,35,30,0.40)';
+    ctx.beginPath(); ctx.ellipse(px + t * 0.56, py + t - 5, t * 0.46, 7, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#6e7683';
     ctx.beginPath();
     ctx.moveTo(px + 2, py + t - 4);
@@ -331,11 +420,17 @@ function drawTile(ctx, g, x, y, time) {
 function drawBoard(ctx, g, view) {
   const { boardX, boardY, tile } = VIEW;
   // Board frame.
-  ctx.fillStyle = '#1c2433';
+  ctx.fillStyle = 'rgba(0,0,0,0.45)';
+  rr(ctx, boardX - 4, boardY - 2, COLS * tile + 16, ROWS * tile + 16, 14);
+  ctx.fill();
+  const frameGrad = ctx.createLinearGradient(boardX, boardY, boardX, boardY + ROWS * tile);
+  frameGrad.addColorStop(0, '#27334c');
+  frameGrad.addColorStop(1, '#161f30');
+  ctx.fillStyle = frameGrad;
   rr(ctx, boardX - 8, boardY - 8, COLS * tile + 16, ROWS * tile + 16, 14);
   ctx.fill();
-  ctx.strokeStyle = '#46536e';
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#c9a45c';
+  ctx.lineWidth = 2.2;
   ctx.stroke();
 
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) drawTile(ctx, g, x, y, view.time);
@@ -448,6 +543,11 @@ function drawBoard(ctx, g, view) {
     // Team ring.
     ctx.save();
     ctx.globalAlpha = unit.alpha;
+    // Soft cast shadow grounds the figure on the tile.
+    ctx.fillStyle = 'rgba(15,25,18,0.38)';
+    ctx.beginPath();
+    ctx.ellipse(px + 5, py + 29, 26, 8.5, 0, 0, Math.PI * 2);
+    ctx.fill();
     ctx.strokeStyle = unit.team === 'hero' ? '#4da3ff' : '#ff5a4d';
     ctx.lineWidth = selected ? 4.4 : 3;
     ctx.beginPath();
@@ -694,10 +794,13 @@ function drawInitiative(ctx, g, view) {
 function drawPanel(ctx, g, view) {
   const x = VIEW.panelX;
   const w = VIEW.panelW;
-  ctx.fillStyle = '#1b2436';
+  const panelGrad = ctx.createLinearGradient(x, VIEW.boardY, x, VIEW.boardY + ROWS * VIEW.tile);
+  panelGrad.addColorStop(0, '#222e47');
+  panelGrad.addColorStop(1, '#151e30');
+  ctx.fillStyle = panelGrad;
   rr(ctx, x, VIEW.boardY - 8, w, ROWS * VIEW.tile + 16, 14);
   ctx.fill();
-  ctx.strokeStyle = '#46536e';
+  ctx.strokeStyle = '#c9a45c';
   ctx.lineWidth = 2;
   ctx.stroke();
 
