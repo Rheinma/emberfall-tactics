@@ -24,7 +24,7 @@ let undoSnapshot = null;
 
 const view = {
   time: 0, buttons: [], mouse: null, hoverTile: null, showCursor: false,
-  move: null, attack: null, ability: null, threat: null, path: null,
+  move: null, attack: null, ability: null, abilitySplash: null, threat: null, path: null,
   forecast: null, particles: [], floaters: [], projectiles: [],
   muted: false, canUndo: false,
 };
@@ -70,6 +70,7 @@ function refreshHighlights() {
   view.move = null;
   view.attack = null;
   view.ability = null;
+  view.abilitySplash = null;
   view.threat = null;
   view.path = null;
   view.forecast = null;
@@ -89,12 +90,11 @@ function refreshHighlights() {
   if (g.phase !== 'player' || unit.acted) return;
   if (g.mode === 'ability') {
     const tiles = new Set(abilityTiles(g, unit).map((t) => key(t.x, t.y)));
+    view.ability = tiles;
     if (view.hoverTile && canUseAbility(g, unit, view.hoverTile)) {
       const ability = CLASSES[unit.cls].ability;
-      view.ability = new Set(splashTiles(ability.id, view.hoverTile.x, view.hoverTile.y)
+      view.abilitySplash = new Set(splashTiles(ability.id, view.hoverTile.x, view.hoverTile.y)
         .map((t) => key(t.x, t.y)));
-    } else {
-      view.ability = tiles;
     }
     return;
   }
@@ -660,6 +660,18 @@ function moveUnit(unit, x, y, hp) {
 function byClass(cls, occurrence = 0) {
   return g.units.filter((u) => u.cls === cls)[occurrence];
 }
+// Frozen action FX for staged scenes: big readable combat text + projectiles
+// so screenshots show a battle happening, not units standing in a queue.
+function sceneFx(floats, shots) {
+  for (const [x, y, textValue, color, size] of floats) {
+    const c = tileCenter(x, y);
+    view.floaters.push({ x: c.x, y: c.y - 62, text: textValue, color, size: size || 30, life: 99 });
+  }
+  for (const [x, y, kind, angle] of shots) {
+    const c = tileCenter(x, y);
+    view.projectiles.push({ x: c.x, y: c.y - 18, kind, angle: angle || 0 });
+  }
+}
 
 function applyScene(scene) {
   g.banner = null;
@@ -667,17 +679,21 @@ function applyScene(scene) {
     // Mid-battle at the ford: knight on the bridge facing a poisoned orc, forecast open.
     g.round = 3;
     g.score = 214;
+    // Knight holds the bridge mouth with three foes in striking range, so the
+    // cover shows a full fan of blue move tiles plus red attack tiles.
     moveUnit(byClass('knight'), 5, 3, 29);
-    moveUnit(byClass('archer'), 3, 4, 24);
-    moveUnit(byClass('mage'), 4, 4, 18);
-    moveUnit(byClass('cleric'), 3, 3, 26);
-    moveUnit(byClass('rogue'), 6, 4, 21);
+    moveUnit(byClass('archer'), 2, 4, 24);
+    moveUnit(byClass('mage'), 3, 5, 18);
+    moveUnit(byClass('cleric'), 2, 2, 26);
+    moveUnit(byClass('rogue'), 7, 4, 21);
     moveUnit(byClass('orc', 0), 6, 3, 19);
-    moveUnit(byClass('goblin', 0), 7, 3, 12);
+    moveUnit(byClass('goblin', 0), 5, 2, 12);
     moveUnit(byClass('skeleton'), 8, 2, 20);
-    moveUnit(byClass('goblin', 1), 6, 5, 18);
+    moveUnit(byClass('goblin', 1), 5, 4, 18);
     moveUnit(byClass('orc', 1), 8, 5, 27);
     moveUnit(byClass('goblin', 2), 9, 4, 9);
+    sceneFx([[6, 3, '-8 POISONED', '#8fe388', 27], [7, 4, 'CRIT 12!', '#ffd94d', 30]],
+      [[4, 3, 'fire', 0]]);
     byClass('orc', 0).status.poison = 2;
     byClass('rogue').acted = true;
     g.log = ['Shade’s venom blade bites Orc Brute: 6 damage, POISONED.',
@@ -706,6 +722,8 @@ function applyScene(scene) {
     byClass('warg', 0).status.burn = 1;
     byClass('knight').acted = true;
     g.log = ['Pyra unleashes Fireball!', 'Goblin Skirmisher falls!', 'Wren draws a volley…'];
+    sceneFx([[5, 2, '-7', '#ffb35c', 32], [4, 2, '-7', '#ffb35c', 28], [6, 2, '-7', '#ffb35c', 28]],
+      [[4, 3, 'arrow', -0.5], [5, 3, 'arrow', -0.35], [6, 3, 'arrow', -0.2]]);
     g.selectedId = byClass('archer').id;
     g.mode = 'ability';
     view.hoverTile = { x: 5, y: 2 };
@@ -734,6 +752,8 @@ function applyScene(scene) {
     byClass('rogue').acted = true;
     g.log = ['Shade’s venom blade bites Ghorza the Ogre: POISONED.',
       'Ser Aldric shield-bashes Orc Brute: STUNNED.', 'Pyra gathers fire…'];
+    sceneFx([[4, 3, 'BURN 9!', '#ff9a3d', 32], [5, 4, 'STUNNED', '#ffd94d', 25]],
+      [[4, 4, 'fire', -1.2]]);
     g.selectedId = byClass('mage').id;
     g.mode = 'ability';
     view.hoverTile = { x: 4, y: 3 };
@@ -761,6 +781,7 @@ function applyScene(scene) {
     byClass('archer').acted = true;
     g.log = ['Warg mauls Ser Aldric: 9 damage, BURNING!',
       'Shade slips behind the Orc Brute…', 'Mira raises her mace: Mend ready.'];
+    sceneFx([[5, 3, '+14 MEND', '#8fe388', 30], [4, 2, '-9', '#ff8a7a', 28]], []);
     g.selectedId = byClass('cleric').id;
     g.mode = 'ability';
     view.hoverTile = { x: 5, y: 3 };

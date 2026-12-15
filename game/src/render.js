@@ -340,23 +340,44 @@ function drawBoard(ctx, g, view) {
 
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) drawTile(ctx, g, x, y, view.time);
 
-  const paint = (set, fill, stroke) => {
+  const paint = (set, fill, stroke, marker) => {
     if (!set) return;
     for (const k of set) {
       const [x, y] = k.split(',').map(Number);
+      const px = boardX + x * tile;
+      const py = boardY + y * tile;
       ctx.fillStyle = fill;
-      ctx.fillRect(boardX + x * tile + 2, boardY + y * tile + 2, tile - 4, tile - 4);
+      ctx.fillRect(px + 1, py + 1, tile - 2, tile - 2);
       if (stroke) {
         ctx.strokeStyle = stroke;
-        ctx.lineWidth = 2.4;
-        ctx.strokeRect(boardX + x * tile + 3, boardY + y * tile + 3, tile - 6, tile - 6);
+        ctx.lineWidth = 3.4;
+        ctx.strokeRect(px + 2.5, py + 2.5, tile - 5, tile - 5);
+      }
+      if (marker === 'dot') {
+        ctx.fillStyle = 'rgba(235,245,255,0.95)';
+        ctx.beginPath();
+        ctx.arc(px + tile / 2, py + tile / 2, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (marker === 'cross') {
+        ctx.strokeStyle = 'rgba(255,235,230,0.95)';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        const m = 13;
+        ctx.beginPath();
+        ctx.moveTo(px + m, py + m); ctx.lineTo(px + tile - m, py + tile - m);
+        ctx.moveTo(px + tile - m, py + m); ctx.lineTo(px + m, py + tile - m);
+        ctx.stroke();
       }
     }
   };
-  paint(view.threat, 'rgba(220,60,50,0.16)', null);
-  paint(view.move, 'rgba(70,140,255,0.34)', 'rgba(150,200,255,0.75)');
-  paint(view.attack, 'rgba(255,70,55,0.30)', 'rgba(255,120,100,0.9)');
-  paint(view.ability, 'rgba(255,150,40,0.38)', 'rgba(255,190,90,0.95)');
+  // Range overlays are the tactics promise: saturated blue move tiles with
+  // white dots, saturated red attack tiles with crosses, orange ability
+  // range with the splash area burning brighter on top.
+  paint(view.threat, 'rgba(220,60,50,0.20)', null);
+  paint(view.move, 'rgba(45,115,255,0.52)', 'rgba(170,215,255,0.95)', 'dot');
+  paint(view.ability, 'rgba(255,150,40,0.17)', 'rgba(255,190,90,0.85)');
+  paint(view.abilitySplash, 'rgba(255,110,25,0.62)', 'rgba(255,220,150,1)');
+  paint(view.attack, 'rgba(255,45,35,0.52)', 'rgba(255,150,130,1)', 'cross');
 
   // Movement path preview.
   if (view.path && view.path.length > 1) {
@@ -469,7 +490,13 @@ function drawBoard(ctx, g, view) {
         text(ctx, icon, cxp, by + 5, 11, color, 'center', '800');
       });
       if (CLASSES[unit.cls].boss) {
-        text(ctx, '👑 GHORZA', px, by - 13, 14, '#ffd94d', 'center', '800');
+        ctx.fillStyle = 'rgba(60,18,10,0.88)';
+        rr(ctx, px - 58, by - 30, 116, 22, 6);
+        ctx.fill();
+        ctx.strokeStyle = '#ffd94d';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        text(ctx, '👑 GHORZA · BOSS', px, by - 18.5, 14.5, '#ffd94d', 'center', '800');
       }
     }
   }

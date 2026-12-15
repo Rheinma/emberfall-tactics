@@ -323,7 +323,7 @@ function drawWarg(ctx, c, time) {
 
 export function drawUnit(ctx, unit, cx, cy, s, time, opts = {}) {
   const c = CLASSES[unit.cls];
-  const bossScale = c.boss ? 1.32 : 1;
+  const bossScale = c.boss ? 1.58 : 1;
   const bob = opts.still ? 0 : Math.sin(time * 3.2 + unit.id * 1.7) * 1.6;
   ctx.save();
   ctx.translate(cx, cy);
